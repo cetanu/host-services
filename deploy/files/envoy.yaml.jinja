@@ -1,4 +1,4 @@
-{% set envoy = pillar['envoy_proxy'] -%}
+{% set envoy = config['envoy_proxy'] -%}
 node:
   id: stream-host
   cluster: stream-host

@@ -1,4 +1,0 @@
-base:
-  '*':
-    - host-services
-

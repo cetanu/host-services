@@ -34,8 +34,7 @@ class WebhookTest(unittest.TestCase):
         os.environ["DEPLOYMENT_RECONCILER_STATE"] = str(root / "state")
         module_path = (
             Path(__file__).parents[1]
-            / "salt"
-            / "deployment-webhook"
+            / "deploy"
             / "files"
             / "deployment-webhook.py"
         )
