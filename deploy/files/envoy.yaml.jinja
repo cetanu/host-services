@@ -135,14 +135,6 @@ static_resources:
                         key: x-content-type-options
                         value: nosniff
                       append_action: ADD_IF_ABSENT
-                    - header:
-                        key: x-frame-options
-                        value: SAMEORIGIN
-                      append_action: ADD_IF_ABSENT
-                    - header:
-                        key: referrer-policy
-                        value: no-referrer
-                      append_action: ADD_IF_ABSENT
                   response_headers_to_remove:
                     - server
                     - x-powered-by
