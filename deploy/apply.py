@@ -24,7 +24,14 @@ def main():
         run('useradd', '--system', '--home-dir', home, '--shell', '/usr/sbin/nologin', name)
     for directory in ['/var/lib/envoy-acme', '/var/lib/deployment-reconciler', '/var/lib/host-services']:
         Path(directory).mkdir(parents=True, exist_ok=True)
+    acme_storage = Path('/var/lib/envoy-acme')
+    acme_storage.chmod(0o700)
+    secret = acme_storage / 'secret.json'
+    if not secret.exists():
+        secret.write_text('{"resources":[]}')
+    secret.chmod(0o600)
     shutil.chown('/var/lib/envoy-acme', user='envoy', group='envoy')
+    shutil.chown(secret, user='envoy', group='envoy')
     Path('/var/lib/deployment-reconciler').chmod(0o750)
     shutil.chown('/var/lib/deployment-reconciler', user='deployment-webhook', group='deployment-webhook')
     Path('/etc/deployment-webhook.json').chmod(0o640)

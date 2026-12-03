@@ -68,9 +68,8 @@ static_resources:
                             "domains": {{ envoy['routes'] | map(attribute='domain') | list | tojson }},
                             "contact_email": "{{ envoy['acme_contact_email'] }}",
                             "storage_path": "/var/lib/envoy-acme",
-                            "certificate_delivery": "grpc",
-                            "sds_address": "127.0.0.1:50051",
-                            "secret_name": "edge-certificate",
+                            "certificate_path": "/var/lib/envoy-acme/certificate.pem",
+                            "private_key_path": "/var/lib/envoy-acme/private-key.pem",
                             "acme_directory_url": "https://acme-v02.api.letsencrypt.org/directory",
                             "renew_before_days": 30,
                             "check_interval_seconds": 43200
@@ -98,15 +97,12 @@ static_resources:
                   tls_maximum_protocol_version: TLSv1_3
                   ecdh_curves: [X25519MLKEM768]
                 tls_certificate_sds_secret_configs:
-                  - name: edge-certificate
+                  - name: acme_certificate
                     sds_config:
                       resource_api_version: V3
-                      api_config_source:
-                        api_type: GRPC
-                        transport_api_version: V3
-                        grpc_services:
-                          - envoy_grpc:
-                              cluster_name: acme-sds
+                      path_config_source:
+                        path: /var/lib/envoy-acme/secret.json
+                      initial_fetch_timeout: 1s
           filters:
             - name: envoy.filters.network.http_connection_manager
               typed_config:
@@ -202,20 +198,3 @@ static_resources:
                       address: 127.0.0.1
                       port_value: {{ route['port'] }}
     {%- endfor %}
-    - name: acme-sds
-      connect_timeout: 1s
-      type: STATIC
-      typed_extension_protocol_options:
-        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
-          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
-          explicit_http_config:
-            http2_protocol_options: {}
-      load_assignment:
-        cluster_name: acme-sds
-        endpoints:
-          - lb_endpoints:
-              - endpoint:
-                  address:
-                    socket_address:
-                      address: 127.0.0.1
-                      port_value: 50051
